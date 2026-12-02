@@ -1,0 +1,26 @@
+{
+  "name": "Mundo de Rick & Lily",
+  "short_name": "Rick & Lily",
+  "description": "Joguinhos calmos de pintar, escavar, encaixar e brincar para crianças de 2 anos.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F4F9FF",
+  "theme_color": "#F4F9FF",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

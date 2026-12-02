@@ -1,0 +1,16 @@
+MUNDO DE RICK & LILY — PACOTE PWA (INSTALÁVEL OFFLINE)
+======================================================
+
+Arquivos incluídos:
+- index.html      (Aplicativo completo com os 4 joguinhos + imagens embutidas)
+- manifest.json   (Manifesto PWA com nome, cores e ícones)
+- sw.js           (Service Worker para funcionar 100% offline após o 1º acesso)
+- icon-192.png    (Ícone da tela inicial)
+- icon-512.png    (Ícone de alta resolução / splash screen)
+
+Como instalar no iPad, iPhone ou Android:
+1. Extraia este ZIP e suba a pasta em qualquer hospedagem HTTPS gratuita
+   (ex.: Netlify Drop em app.netlify.com/drop, Vercel ou GitHub Pages).
+2. Abra o link gerado no Safari (iPad/iPhone) ou Chrome (Android).
+3. iPad/iPhone: toque em Compartilhar -> "Adicionar à Tela de Início".
+4. Android: toque no menu (⋮) -> "Instalar aplicativo" (ou no botão dentro da Área dos Pais).
