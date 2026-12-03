@@ -1717,8 +1717,11 @@
           <button id="toggle-voice" class="switch-btn on">Ligado</button>
         </div>
         <div class="toggle-row">
-          <span>Voz do dispositivo (PT-BR)</span>
-          <select id="select-voice" class="parent-select" aria-label="Escolher voz"></select>
+          <span>Voz da narração (PT-BR)</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+            <select id="select-voice" class="parent-select" aria-label="Escolher voz"></select>
+            <button id="btn-test-voice" class="tool-pill" type="button" aria-label="Testar voz">🔊 Testar voz</button>
+          </div>
         </div>
         <div class="toggle-row">
           <span>Velocidade da fala (para 2 anos)</span>
@@ -1764,6 +1767,7 @@
 
   <div id="toast" class="toast"></div>
 
+  <script src="./voice-manifest.js"></script>
   <script>
     (function () {
       'use strict';
@@ -1827,7 +1831,7 @@
         view: 'hub',
         sfxOn: true,
         voiceOn: true,
-        voiceURI: '',
+        voiceURI: 'hd',
         slowVoice: false,
         calmMode: false,
         activeCat: 'all',
@@ -1843,7 +1847,7 @@
             const p = JSON.parse(raw);
             if (typeof p.sfxOn === 'boolean') state.sfxOn = p.sfxOn;
             if (typeof p.voiceOn === 'boolean') state.voiceOn = p.voiceOn;
-            if (typeof p.voiceURI === 'string') state.voiceURI = p.voiceURI;
+            if (typeof p.voiceURI === 'string' && p.voiceURI) state.voiceURI = p.voiceURI;
             if (typeof p.slowVoice === 'boolean') state.slowVoice = p.slowVoice;
             if (typeof p.calmMode === 'boolean') state.calmMode = p.calmMode;
           }
@@ -1923,30 +1927,284 @@
         });
       }
 
+      function scorePtVoice(v) {
+        const name = String(v.name || '');
+        const lang = String(v.lang || '');
+        let score = 0;
+        if (/pt[-_]br/i.test(lang)) score += 20;
+        else if (/pt[-_]pt/i.test(lang)) score -= 30;
+        if (/natural|neural/i.test(name)) score += 50;
+        if (/online/i.test(name)) score += 20;
+        if (/google/i.test(name)) score += 30;
+        if (/francisca|thalita|giovanna|luciana|camila|vit[oó]ria/i.test(name)) score += 25;
+        if (/desktop|maria|daniel/i.test(name)) score -= 15;
+        return score;
+      }
+
       function getPtVoices() {
         if (!('speechSynthesis' in window)) return [];
         const all = window.speechSynthesis.getVoices() || [];
-        return all.filter((v) => /^pt/i.test(v.lang || ''));
+        const pt = all.filter((v) => /^pt/i.test(v.lang || ''));
+        const br = pt.filter((v) => /pt[-_]br/i.test(v.lang || ''));
+        const pool = br.length ? br : pt;
+        return [...pool].sort((a, b) => scorePtVoice(b) - scorePtVoice(a));
       }
 
-      function speak(text) {
+      function normalizeSpeechKey(str) {
+        return String(str || '')
+          .normalize('NFKD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+          .replace(/[^a-z0-9\s]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      const FALLBACK_PHONETICS = [
+        [/\bmuuu+\b/gi, 'Múúú'],
+        [/\boinc\b/gi, 'óinc'],
+        [/\brooo+ar+\b/gi, 'Ruáár'],
+        [/\bcoax\b/gi, 'quáx'],
+        [/\bvuuu+\b/gi, 'Vúúú'],
+        [/\bpiu[ií]+\b/gi, 'Piu-í'],
+        [/\bu[oó]\s*u[oó]\b/gi, 'Uóó uóó'],
+        [/\bfuuu+\b/gi, 'Fúúú'],
+        [/\bu-u a-a\b/gi, 'U u, á á'],
+        [/\buhuu+\b/gi, 'Uhúú'],
+        [/\bglub\b/gi, 'glúb'],
+        [/\bauu+\b/gi, 'áu'],
+        [/\byip\b/gi, 'iip'],
+        [/\bfiuuu+\b/gi, 'Fiúú']
+      ];
+
+      function cleanForSpeech(raw) {
+        let s = String(raw || '').replace(/[^\p{L}\p{N}\s.,!?:;\-]/gu, ' ');
+        FALLBACK_PHONETICS.forEach(([re, rep]) => {
+          s = s.replace(re, rep);
+        });
+        return s.replace(/\s+/g, ' ').trim();
+      }
+
+      function resolveAudioClips(text) {
+        const map = window.RL_VOICE_MAP;
+        if (!map || typeof map !== 'object') return null;
+
+        const lookup = (part) => {
+          const k = normalizeSpeechKey(part);
+          return k && map[k] ? map[k] : null;
+        };
+
+        const resolveSimpleOrMulti = (part) => {
+          const direct = lookup(part);
+          if (direct) return [direct];
+          const pieces = String(part || '').split(/[!?]+/).map((p) => p.trim()).filter(Boolean);
+          if (pieces.length > 1) {
+            const slugs = [];
+            for (const p of pieces) {
+              const sub = resolveAudioClips(p);
+              if (!sub) return null;
+              slugs.push(...sub);
+            }
+            return slugs;
+          }
+          return null;
+        };
+
+        const raw = String(text || '').trim();
+        if (!raw) return null;
+
+        const direct = lookup(raw);
+        if (direct) return [direct];
+
+        let m;
+        if ((m = raw.match(/^Cadê\s+(.+?)[\s?!.]*$/i))) {
+          const sub = resolveSimpleOrMulti(m[1]);
+          if (sub && map['cade']) return [map['cade'], ...sub];
+        }
+        if ((m = raw.match(/^Isso mesmo!\s*(.+)$/i))) {
+          const sub = resolveSimpleOrMulti(m[1]);
+          if (sub && map['isso mesmo']) return [map['isso mesmo'], ...sub];
+        }
+        if ((m = raw.match(/^Esse é\s+(.+?)[!.]\s*Onde está\s+(.+?)[\s?!.]*$/i))) {
+          const a = lookup(m[1]);
+          const b = lookup(m[2]);
+          if (a && b && map['esse e'] && map['onde esta']) {
+            return [map['esse e'], a, map['onde esta'], b];
+          }
+        }
+        if ((m = raw.match(/^Esse é\s+(.+?)[!.]\s*Vamos tentar o outro!?$/i))) {
+          const a = lookup(m[1]);
+          if (a && map['esse e'] && map['vamos tentar o outro']) {
+            return [map['esse e'], a, map['vamos tentar o outro']];
+          }
+        }
+        if ((m = raw.match(/^Achou!\s*É\s+(.+?)[!.]\s*(.+)$/i))) {
+          const a = lookup(m[1]);
+          const b = resolveSimpleOrMulti(m[2]);
+          if (a && b && map['achou e']) return [map['achou e'], a, ...b];
+        }
+        if ((m = raw.match(/^Achou\s+(.+?)[\s!.]*$/i))) {
+          const a = lookup(m[1]);
+          if (a && map['achou']) return [map['achou'], a];
+        }
+        if ((m = raw.match(/^Nham nham!\s*(.+?)\s+(gostoso|gostosa)[\s!.]*$/i))) {
+          const a = lookup(m[1]);
+          const adj = lookup(m[2]);
+          if (a && adj && map['nham nham']) return [map['nham nham'], a, adj];
+        }
+        if ((m = raw.match(/^(.+?)[!.]\s*Muito bem[\s!.]*$/i))) {
+          const a = lookup(m[1]);
+          if (a && map['muito bem']) return [a, map['muito bem']];
+        }
+        if ((m = raw.match(/^Oi\s+(.+?)[\s!.]*$/i))) {
+          const a = lookup(m[1]);
+          if (a && map['oi']) return [map['oi'], a];
+        }
+        if ((m = raw.match(/^Bola de\s+(.+?)[\s!.]*$/i))) {
+          const a = lookup(m[1]);
+          if (a && map['bola de']) return [map['bola de'], a];
+        }
+        if ((m = raw.match(/^Bravo!\s*Você tocou\s+(.+?)[\s!.]*$/i))) {
+          const a = lookup(m[1]);
+          if (a && map['bravo voce tocou']) return [map['bravo voce tocou'], a];
+        }
+        if ((m = raw.match(/^Parabéns!\s*Você montou\s+(.+?)[\s!.]*$/i))) {
+          const a = lookup(m[1]);
+          if (a && map['parabens voce montou']) return [map['parabens voce montou'], a];
+        }
+        if ((m = raw.match(/^Muito bem!\s*São\s+(\d+)\s+(.+?)[\s!.]*$/i))) {
+          const num = lookup(m[1]);
+          const word = lookup(m[2]);
+          if (num && word && map['muito bem sao']) return [map['muito bem sao'], num, word];
+        }
+        if ((m = raw.match(/^(.+?)[!.]\s*Quem faz\s+(.+?)[\s?!.]*$/i))) {
+          const a = lookup(m[1]);
+          const b = lookup(m[2]);
+          if (a && b && map['quem faz']) return [a, map['quem faz'], b];
+        }
+        if ((m = raw.match(/^Uau!\s*(\d+)\s+toques[\s!.]*$/i))) {
+          const num = lookup(m[1]);
+          if (num && map['uau'] && map['toques']) return [map['uau'], num, map['toques']];
+        }
+
+        const multi = raw.split(/[!?]+/).map((p) => p.trim()).filter(Boolean);
+        if (multi.length > 1) {
+          const slugs = [];
+          for (const p of multi) {
+            const k = lookup(p);
+            if (!k) return null;
+            slugs.push(k);
+          }
+          return slugs;
+        }
+        return null;
+      }
+
+      let activeAudio = null;
+      let speechRunId = 0;
+
+      function stopActiveSpeech() {
+        speechRunId++;
+        if (activeAudio) {
+          try {
+            activeAudio.pause();
+            activeAudio.currentTime = 0;
+          } catch (e) {}
+          activeAudio = null;
+        }
+        if ('speechSynthesis' in window) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+      }
+
+      function speakWithBrowserTTS(text) {
         if (!state.voiceOn || !('speechSynthesis' in window)) return;
         try {
           window.speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(text);
+          const cleaned = cleanForSpeech(text) || String(text || '');
+          const u = new SpeechSynthesisUtterance(cleaned);
           u.lang = 'pt-BR';
           const voices = getPtVoices();
-          if (state.voiceURI) {
+          if (state.voiceURI && state.voiceURI !== 'hd') {
             const match = voices.find((v) => v.voiceURI === state.voiceURI);
             if (match) u.voice = match;
-          } else {
-            const br = voices.find((v) => /pt[-_]br/i.test(v.lang || ''));
-            if (br) u.voice = br;
+            else if (voices[0]) u.voice = voices[0];
+          } else if (voices[0]) {
+            u.voice = voices[0];
           }
-          u.rate = state.slowVoice ? 0.82 : 0.96;
-          u.pitch = state.calmMode ? 1.04 : 1.15;
+          u.rate = state.slowVoice ? 0.84 : 0.94;
+          u.pitch = 1.0;
           window.speechSynthesis.speak(u);
         } catch (e) {}
+      }
+
+      function playAudioSequence(slugs, originalText) {
+        stopActiveSpeech();
+        const myRun = speechRunId;
+        const rate = state.slowVoice ? 0.86 : 1.0;
+        const vol = state.calmMode ? 0.68 : 1.0;
+        let idx = 0;
+        let preloaded = null;
+
+        const makeAudio = (slug) => {
+          const a = new Audio(`./audio/${slug}.mp3`);
+          a.preload = 'auto';
+          if ('preservesPitch' in a) a.preservesPitch = true;
+          a.playbackRate = rate;
+          a.volume = vol;
+          return a;
+        };
+
+        const playNext = () => {
+          if (myRun !== speechRunId || !state.voiceOn) return;
+          if (idx >= slugs.length) {
+            activeAudio = null;
+            return;
+          }
+          const a = preloaded || makeAudio(slugs[idx]);
+          preloaded = null;
+          activeAudio = a;
+
+          if (idx + 1 < slugs.length) {
+            preloaded = makeAudio(slugs[idx + 1]);
+          }
+
+          a.onended = () => {
+            if (myRun !== speechRunId) return;
+            idx++;
+            playNext();
+          };
+          a.onerror = () => {
+            if (myRun !== speechRunId) return;
+            activeAudio = null;
+            speakWithBrowserTTS(originalText);
+          };
+
+          const p = a.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(() => {
+              if (myRun !== speechRunId) return;
+              activeAudio = null;
+              speakWithBrowserTTS(originalText);
+            });
+          }
+        };
+
+        playNext();
+      }
+
+      function speak(text) {
+        if (!state.voiceOn) return;
+        const useHD = !state.voiceURI || state.voiceURI === 'hd';
+        if (useHD) {
+          const clips = resolveAudioClips(text);
+          if (clips && clips.length) {
+            playAudioSequence(clips, text);
+            return;
+          }
+        }
+        stopActiveSpeech();
+        speakWithBrowserTTS(text);
       }
 
       function showToast(msg) {
@@ -2064,14 +2322,19 @@
         const sel = document.getElementById('select-voice');
         if (!sel) return;
         const voices = getPtVoices();
-        sel.innerHTML = '<option value="">Padrão do aparelho</option>';
+        sel.innerHTML = '<option value="hd">✨ Voz Natural HD — Francisca (PT-BR)</option>';
+        let matched = state.voiceURI === 'hd' || !state.voiceURI;
         voices.forEach((v) => {
           const opt = document.createElement('option');
           opt.value = v.voiceURI;
           opt.textContent = `${v.name} (${v.lang})`;
-          if (state.voiceURI && v.voiceURI === state.voiceURI) opt.selected = true;
+          if (state.voiceURI && v.voiceURI === state.voiceURI) {
+            opt.selected = true;
+            matched = true;
+          }
           sel.appendChild(opt);
         });
+        if (!matched) sel.value = 'hd';
       }
       populateVoiceSelect();
       if ('speechSynthesis' in window && window.speechSynthesis.addEventListener) {
@@ -2081,9 +2344,17 @@
       const selectVoiceEl = document.getElementById('select-voice');
       if (selectVoiceEl) {
         selectVoiceEl.addEventListener('change', () => {
-          state.voiceURI = selectVoiceEl.value;
+          state.voiceURI = selectVoiceEl.value || 'hd';
           savePrefs();
           speak('Olá! Vamos brincar juntos!');
+        });
+      }
+
+      const btnTestVoice = document.getElementById('btn-test-voice');
+      if (btnTestVoice) {
+        btnTestVoice.addEventListener('click', () => {
+          playPop(2);
+          speak('Olá! Eu sou a voz do Mundo de Rick e Lily! Vamos brincar juntos?');
         });
       }
 
