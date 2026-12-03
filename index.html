@@ -347,6 +347,12 @@
       border: 3px solid #BDD4FA;
     }
 
+    .game-card.words {
+      background: linear-gradient(135deg, #F6E6FF 0%, #FFF2FA 100%);
+      box-shadow: 0 7px 0 #D5A8EB, var(--shadow-card);
+      border: 3px solid #E8C7F7;
+    }
+
     .game-avatar-wrap {
       position: relative;
       flex: 0 0 76px;
@@ -1133,6 +1139,73 @@
       95% { transform: rotate(-4deg); }
     }
 
+    /* FALA O NOME! */
+    .words-stage {
+      width: 100%;
+      height: 100%;
+      min-height: 260px;
+      padding: 16px;
+      background: linear-gradient(180deg, #FDF7FF 0%, #F4F9FF 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .words-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(10px, 1.8vw, 18px);
+      width: 100%;
+      height: 100%;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .word-card {
+      border-radius: 26px;
+      border: 4px solid var(--w-border, #FFFFFF);
+      background: var(--w-bg, #FFF7E8);
+      box-shadow: 0 7px 0 var(--w-shadow, rgba(27, 40, 60, 0.12)), var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px 8px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.16s cubic-bezier(.34,1.56,.64,1), box-shadow 0.16s ease;
+      touch-action: manipulation;
+    }
+
+    .word-card:active {
+      transform: translateY(4px) scale(0.97);
+      box-shadow: 0 3px 0 var(--w-shadow, rgba(27, 40, 60, 0.12));
+    }
+
+    .word-card .word-emoji {
+      font-size: clamp(50px, 8vw, 78px);
+      line-height: 1;
+    }
+
+    .word-card .word-label {
+      font-size: clamp(16px, 2.2vw, 22px);
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .word-card.speaking {
+      outline: 5px solid #F6B93B;
+      outline-offset: 2px;
+      animation: wordPop 0.45s cubic-bezier(.34,1.56,.64,1);
+    }
+
+    @keyframes wordPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+
     /* RESPONSIVE */
     @media (max-width: 760px) {
       .hero-banner {
@@ -1158,6 +1231,8 @@
       .peek-stage { padding: 10px; }
       .peek-grid { gap: 10px; }
       .peek-spot { border-radius: 20px; }
+      .words-stage { padding: 10px; }
+      .words-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     }
   </style>
 </head>
@@ -1200,7 +1275,7 @@
           </div>
           <div class="hero-copy">
             <h1>Vamos brincar com Rick &amp; Lily!</h1>
-            <p>8 brincadeiras calmas com a Família Bluey, música, bichinhos, cores e lanchinhos — zero anúncios e toques feitos para 2 anos.</p>
+            <p>9 brincadeiras calmas com a Família Bluey, palavras, música, bichinhos, cores e lanchinhos — zero anúncios e toques feitos para 2 anos.</p>
             <div class="hero-badges">
               <span class="badge-chip safe">🛡️ Sem anúncios</span>
               <button id="btn-hub-pwa" class="badge-chip pwa">📲 Instalar como App (PWA)</button>
@@ -1294,6 +1369,17 @@
             <div class="game-card-text">
               <h2>Lanchinho dos Amigos</h2>
               <p>Dê frutinhas e comidinhas gostosas para os bichinhos</p>
+            </div>
+          </button>
+
+          <button class="game-card words" data-open="words">
+            <div class="game-avatar-wrap">
+              <img class="game-avatar" data-avatar="lily" src="" alt="Lily">
+              <span class="game-emoji-tag">🗣️</span>
+            </div>
+            <div class="game-card-text">
+              <h2>Fala o Nome!</h2>
+              <p>Toque nos animais, brinquedos, frutas e coisas para ouvir o nome</p>
             </div>
           </button>
         </section>
@@ -1528,6 +1614,35 @@
 
         <div class="canvas-card" id="feed-card">
           <canvas id="feed-canvas"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 9: FALA O NOME! -->
+    <section id="view-words" class="view">
+      <div class="game-stage">
+        <div class="stage-header">
+          <div id="words-guide" class="character-guide">
+            <img data-avatar="lily" src="" alt="Lily">
+            <span id="words-msg" class="guide-text">Toque numa figura para ouvir o nome!</span>
+          </div>
+          <div class="stage-tools">
+            <div class="scene-switcher" aria-label="Escolher categoria">
+              <button class="scene-btn active" data-words-cat="mix" aria-label="Misturado">🎲</button>
+              <button class="scene-btn" data-words-cat="animals" aria-label="Animais">🐾</button>
+              <button class="scene-btn" data-words-cat="toys" aria-label="Brinquedos">🧸</button>
+              <button class="scene-btn" data-words-cat="food" aria-label="Frutas e Comidas">🍎</button>
+              <button class="scene-btn" data-words-cat="things" aria-label="Coisas do Dia">🏡</button>
+            </div>
+            <div class="stars-strip">🗣️ <span id="words-count">0</span></div>
+            <button id="btn-words-more" class="tool-pill celebrate" aria-label="Mais figuras">🔄 Mais</button>
+          </div>
+        </div>
+
+        <div class="canvas-card" id="words-card">
+          <div class="words-stage">
+            <div id="words-grid" class="words-grid"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -1877,6 +1992,9 @@
         } else if (name === 'feed') {
           initFeedGame();
           speak('Hora do lanchinho dos bichinhos com o Rick!');
+        } else if (name === 'words') {
+          initWordsGame();
+          speak('Toque nas figuras para ouvir o nome!');
         }
       }
 
@@ -4172,7 +4290,175 @@
       });
 
       /* =========================================================
-         13. RESIZE HANDLER
+         13. GAME 9: FALA O NOME! (PRIMEIRAS PALAVRAS)
+      ========================================================= */
+      const WORDS_BANK = {
+        animals: [
+          { emoji: '🐶', name: 'Cachorro', extra: 'Au au!' },
+          { emoji: '🐱', name: 'Gato', extra: 'Miau!' },
+          { emoji: '🐮', name: 'Vaca', extra: 'Muuu!' },
+          { emoji: '🐷', name: 'Porquinho', extra: 'Oinc oinc!' },
+          { emoji: '🐥', name: 'Pintinho', extra: 'Piu piu!' },
+          { emoji: '🦁', name: 'Leão', extra: 'Roooar!' },
+          { emoji: '🐘', name: 'Elefante' },
+          { emoji: '🐵', name: 'Macaco' },
+          { emoji: '🦋', name: 'Borboleta' },
+          { emoji: '🐟', name: 'Peixe' },
+          { emoji: '🐸', name: 'Sapo', extra: 'Coax coax!' },
+          { emoji: '🐰', name: 'Coelho' }
+        ],
+        toys: [
+          { emoji: '⚽', name: 'Bola' },
+          { emoji: '🧸', name: 'Ursinho' },
+          { emoji: '🚗', name: 'Carrinho', extra: 'Bi bi!' },
+          { emoji: '✈️', name: 'Avião', extra: 'Vuuu!' },
+          { emoji: '🚂', name: 'Trenzinho', extra: 'Piuí!' },
+          { emoji: '🚲', name: 'Bicicleta' },
+          { emoji: '🎈', name: 'Balão' },
+          { emoji: '🥁', name: 'Tambor', extra: 'Tum tum!' },
+          { emoji: '🤖', name: 'Robô' },
+          { emoji: '🦆', name: 'Patinho', extra: 'Quá quá!' },
+          { emoji: '🪁', name: 'Pipa' },
+          { emoji: '🧱', name: 'Bloquinho' }
+        ],
+        food: [
+          { emoji: '🍎', name: 'Maçã' },
+          { emoji: '🍌', name: 'Banana' },
+          { emoji: '🍓', name: 'Morango' },
+          { emoji: '🍉', name: 'Melancia' },
+          { emoji: '🍇', name: 'Uva' },
+          { emoji: '🍊', name: 'Laranja' },
+          { emoji: '🥕', name: 'Cenoura' },
+          { emoji: '🎂', name: 'Bolo' },
+          { emoji: '🥛', name: 'Leite' },
+          { emoji: '🍞', name: 'Pão' },
+          { emoji: '🍦', name: 'Sorvete' },
+          { emoji: '🧀', name: 'Queijo' }
+        ],
+        things: [
+          { emoji: '☀️', name: 'Sol' },
+          { emoji: '🌙', name: 'Lua' },
+          { emoji: '⭐', name: 'Estrela' },
+          { emoji: '🌸', name: 'Flor' },
+          { emoji: '🏠', name: 'Casa' },
+          { emoji: '🛏️', name: 'Cama' },
+          { emoji: '👟', name: 'Sapato' },
+          { emoji: '📖', name: 'Livro' },
+          { emoji: '☂️', name: 'Guarda-chuva' },
+          { emoji: '📱', name: 'Telefone' },
+          { emoji: '⏰', name: 'Relógio', extra: 'Tic tac!' },
+          { emoji: '❤️', name: 'Coração' }
+        ]
+      };
+
+      const WORD_CARD_STYLES = [
+        { bg: '#FFE8F0', border: '#F7C2DC', shadow: '#E7A7C5' },
+        { bg: '#FFF5DB', border: '#F7DD94', shadow: '#E5C16B' },
+        { bg: '#E2F8FB', border: '#BBEAF0', shadow: '#9AD7E0' },
+        { bg: '#E2F9EC', border: '#B9EBD0', shadow: '#95DAB5' },
+        { bg: '#EFE9FF', border: '#D7CCFA', shadow: '#BEB0ED' },
+        { bg: '#FFECD9', border: '#F9D2AE', shadow: '#EBB787' }
+      ];
+
+      const wordsGridEl = document.getElementById('words-grid');
+      let wordsCat = 'mix';
+      let wordsOffset = 0;
+      let wordsCurrentBatch = [];
+      let wordsCount = 0;
+      let wordsLastIdx = -1;
+
+      function getWordsPool(cat) {
+        if (cat === 'mix') {
+          const all = [
+            ...WORDS_BANK.animals,
+            ...WORDS_BANK.toys,
+            ...WORDS_BANK.food,
+            ...WORDS_BANK.things
+          ];
+          for (let i = all.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [all[i], all[j]] = [all[j], all[i]];
+          }
+          return all;
+        }
+        return WORDS_BANK[cat] || WORDS_BANK.animals;
+      }
+
+      function renderWordsBatch() {
+        const pool = getWordsPool(wordsCat);
+        const batch = [];
+        for (let i = 0; i < 6; i++) {
+          batch.push(pool[(wordsOffset + i) % pool.length]);
+        }
+        wordsCurrentBatch = batch;
+        wordsLastIdx = -1;
+
+        wordsGridEl.innerHTML = batch.map((it, i) => {
+          const st = WORD_CARD_STYLES[i % WORD_CARD_STYLES.length];
+          return `
+            <button class="word-card" data-word-idx="${i}" style="--w-bg:${st.bg};--w-border:${st.border};--w-shadow:${st.shadow};" aria-label="${it.name}">
+              <span class="word-emoji">${it.emoji}</span>
+              <span class="word-label">${it.name}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function initWordsGame() {
+        wordsOffset = 0;
+        renderWordsBatch();
+        bounceGuide('words-guide', 'Toque numa figura para ouvir o nome!');
+      }
+
+      wordsGridEl.addEventListener('click', (e) => {
+        const card = e.target.closest('.word-card');
+        if (!card) return;
+        const idx = Number(card.getAttribute('data-word-idx'));
+        const item = wordsCurrentBatch[idx];
+        if (!item) return;
+
+        playPop(idx);
+        wordsGridEl.querySelectorAll('.word-card').forEach((c) => c.classList.remove('speaking'));
+        void card.offsetWidth;
+        card.classList.add('speaking');
+
+        const textToSpeak = (wordsLastIdx === idx && item.extra) ? `${item.name}! ${item.extra}` : item.name;
+        wordsLastIdx = idx;
+        speak(textToSpeak);
+
+        wordsCount++;
+        document.getElementById('words-count').textContent = wordsCount;
+        bounceGuide('words-guide', `${item.emoji} ${item.name}!`);
+      });
+
+      document.querySelectorAll('[data-words-cat]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-words-cat]').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          wordsCat = btn.getAttribute('data-words-cat') || 'mix';
+          wordsOffset = 0;
+          renderWordsBatch();
+          playPop(2);
+          const names = {
+            mix: 'Figuras misturadas!',
+            animals: 'Animais! Toque para ouvir!',
+            toys: 'Brinquedos! Toque para ouvir!',
+            food: 'Frutas e comidas! Toque para ouvir!',
+            things: 'Coisas do dia! Toque para ouvir!'
+          };
+          bounceGuide('words-guide', names[wordsCat] || 'Toque para ouvir!');
+        });
+      });
+
+      document.getElementById('btn-words-more').addEventListener('click', () => {
+        wordsOffset += 6;
+        renderWordsBatch();
+        playPop(3);
+        bounceGuide('words-guide', 'Novas figuras! Qual você quer ouvir?');
+      });
+
+      /* =========================================================
+         14. RESIZE HANDLER
       ========================================================= */
       window.addEventListener('resize', () => {
         resizeConfetti();

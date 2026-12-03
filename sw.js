@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rick-lily-pwa-v3';
+const CACHE_NAME = 'rick-lily-pwa-v4';
 const ASSETS = [
   './',
   './index.html',
