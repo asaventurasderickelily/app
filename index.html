@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./extra.css">
+  <link rel="stylesheet" href="./extra.css?v=7">
   <style>
     :root {
       --bg-sky: #F4F9FF;
@@ -1259,6 +1259,9 @@
       </div>
 
       <div class="top-actions">
+        <button id="btn-stars-badge" class="stars-badge-btn" aria-label="Estrelinhas conquistadas" title="Suas estrelinhas!">
+          <span>⭐</span><strong id="hub-stars-count">0</strong>
+        </button>
         <button id="btn-sound" class="icon-btn" aria-label="Alternar som">🔊</button>
         <button id="btn-parent" class="icon-btn parent-btn" aria-label="Área dos pais — segure 1,5 segundo">
           <div id="parent-progress" class="parent-progress"></div>
@@ -1276,7 +1279,7 @@
           </div>
           <div class="hero-copy">
             <h1>Vamos brincar com Rick &amp; Lily!</h1>
-            <p>20 brincadeiras calmas para 2 e 3 anos: pintar, palavras, adesivos, banho, música, bichinhos e muito mais — zero anúncios.</p>
+            <p>26 brincadeiras calmas para 2 e 3 anos: pintar, palavras, adesivos, jardim, trem, pizzaria, música, espaço e muito mais — zero anúncios.</p>
             <div class="hero-badges">
               <span class="badge-chip safe">🛡️ Sem anúncios</span>
               <button id="btn-hub-pwa" class="badge-chip pwa">📲 Instalar como App (PWA)</button>
@@ -1286,6 +1289,7 @@
 
         <nav class="hub-filters" aria-label="Filtrar atividades">
           <button class="filter-pill active" data-filter="all">⭐ Todos</button>
+          <button class="filter-pill" data-filter="fav">❤️ Favoritos</button>
           <button class="filter-pill" data-filter="art">🎨 Arte</button>
           <button class="filter-pill" data-filter="words">🗣️ Palavras</button>
           <button class="filter-pill" data-filter="music">🎵 Música</button>
@@ -1744,6 +1748,14 @@
       </div>
 
       <div class="parent-section">
+        <h3>⭐ Progresso &amp; Estrelinhas</h3>
+        <div class="parent-stars-summary">
+          <span>⭐ Total de estrelinhas conquistadas:</span>
+          <strong id="parent-stars-count">0</strong>
+        </div>
+      </div>
+
+      <div class="parent-section">
         <h3>🖼️ Galeria de Pinturas Salvas</h3>
         <p>Quando a criança clica na estrelinha ✨ na Pintura Mágica, o desenho fica salvo aqui no aparelho.</p>
         <div id="gallery-grid" class="gallery-grid"></div>
@@ -1767,7 +1779,7 @@
 
   <div id="toast" class="toast"></div>
 
-  <script src="./voice-manifest.js"></script>
+  <script src="./voice-manifest.js?v=7"></script>
   <script>
     (function () {
       'use strict';
@@ -1835,6 +1847,8 @@
         slowVoice: false,
         calmMode: false,
         activeCat: 'all',
+        favorites: [],
+        starsTotal: 0,
         gallery: []
       };
 
@@ -1850,6 +1864,8 @@
             if (typeof p.voiceURI === 'string' && p.voiceURI) state.voiceURI = p.voiceURI;
             if (typeof p.slowVoice === 'boolean') state.slowVoice = p.slowVoice;
             if (typeof p.calmMode === 'boolean') state.calmMode = p.calmMode;
+            if (Array.isArray(p.favorites)) state.favorites = p.favorites.filter((x) => typeof x === 'string');
+            if (typeof p.starsTotal === 'number' && Number.isFinite(p.starsTotal)) state.starsTotal = Math.max(0, Math.floor(p.starsTotal));
           }
           const gal = localStorage.getItem('rick_lily_gallery_v1');
           if (gal) state.gallery = JSON.parse(gal) || [];
@@ -1863,9 +1879,25 @@
             voiceOn: state.voiceOn,
             voiceURI: state.voiceURI,
             slowVoice: state.slowVoice,
-            calmMode: state.calmMode
+            calmMode: state.calmMode,
+            favorites: state.favorites,
+            starsTotal: state.starsTotal
           }));
         } catch (e) {}
+      }
+
+      function updateStarsUI() {
+        const hubEl = document.getElementById('hub-stars-count');
+        const parentEl = document.getElementById('parent-stars-count');
+        const val = String(state.starsTotal || 0);
+        if (hubEl) hubEl.textContent = val;
+        if (parentEl) parentEl.textContent = val;
+      }
+
+      function addStar(amount = 1) {
+        state.starsTotal = Math.max(0, (state.starsTotal || 0) + amount);
+        updateStarsUI();
+        savePrefs();
       }
 
       function saveGallery() {
@@ -1925,6 +1957,7 @@
         [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
           playTone(n, 0.28, 'triangle', 0.15, i * 0.09);
         });
+        addStar(1);
       }
 
       function scorePtVoice(v) {
@@ -2317,6 +2350,18 @@
         document.body.classList.toggle('calm-mode', state.calmMode);
       }
       updateSoundUI();
+      updateStarsUI();
+
+      const btnStarsBadge = document.getElementById('btn-stars-badge');
+      if (btnStarsBadge) {
+        btnStarsBadge.addEventListener('click', () => {
+          playPop(3);
+          launchConfetti();
+          const n = state.starsTotal || 0;
+          showToast(`⭐ Você já conquistou ${n} estrelinha${n === 1 ? '' : 's'}!`);
+          speak('Suas estrelinhas estão brilhando! Vamos brincar!');
+        });
+      }
 
       function populateVoiceSelect() {
         const sel = document.getElementById('select-voice');
@@ -2362,20 +2407,122 @@
         state.sfxOn = !state.sfxOn;
         savePrefs();
         updateSoundUI();
+      updateStarsUI();
+
+      const btnStarsBadge = document.getElementById('btn-stars-badge');
+      if (btnStarsBadge) {
+        btnStarsBadge.addEventListener('click', () => {
+          playPop(3);
+          launchConfetti();
+          const n = state.starsTotal || 0;
+          showToast(`⭐ Você já conquistou ${n} estrelinha${n === 1 ? '' : 's'}!`);
+          speak('Suas estrelinhas estão brilhando! Vamos brincar!');
+        });
+      }
         if (state.sfxOn) playPop(2);
       });
+
+      function toggleFavorite(gameId) {
+        if (!gameId) return false;
+        const idx = state.favorites.indexOf(gameId);
+        let added = false;
+        if (idx >= 0) {
+          state.favorites.splice(idx, 1);
+        } else {
+          state.favorites.push(gameId);
+          added = true;
+        }
+        savePrefs();
+        syncFavoriteButtons();
+        reorderFavoriteCards();
+        applyHubFilter(state.activeCat);
+        playPop(added ? 4 : 2);
+        if (added) showToast('Adicionado aos Favoritos!');
+        return added;
+      }
+
+      function syncFavoriteButtons() {
+        document.querySelectorAll('#view-hub .game-card').forEach((card) => {
+          const id = card.getAttribute('data-open') || '';
+          const heart = card.querySelector('.fav-heart');
+          if (!heart) return;
+          const isFav = state.favorites.includes(id);
+          heart.textContent = isFav ? '❤️' : '♡';
+          heart.classList.toggle('is-fav', isFav);
+          heart.setAttribute('aria-pressed', isFav ? 'true' : 'false');
+          heart.title = isFav ? 'Remover dos favoritos' : 'Favoritar joguinho';
+        });
+      }
+
+      function reorderFavoriteCards() {
+        const hubGrid = document.querySelector('#view-hub .games-grid');
+        if (!hubGrid) return;
+        const cards = Array.from(hubGrid.querySelectorAll('.game-card'));
+        cards.forEach((c, i) => {
+          if (!c.dataset.origIdx) c.dataset.origIdx = String(i);
+        });
+        cards.sort((a, b) => {
+          const aFav = state.favorites.includes(a.getAttribute('data-open') || '') ? 0 : 1;
+          const bFav = state.favorites.includes(b.getAttribute('data-open') || '') ? 0 : 1;
+          if (aFav !== bFav) return aFav - bFav;
+          return Number(a.dataset.origIdx || 0) - Number(b.dataset.origIdx || 0);
+        });
+        cards.forEach((c) => hubGrid.appendChild(c));
+      }
+
+      function attachFavoriteButtons(root) {
+        const scope = root || document.getElementById('view-hub');
+        if (!scope) return;
+        const cards = scope.classList && scope.classList.contains('game-card')
+          ? [scope]
+          : Array.from(scope.querySelectorAll('.game-card'));
+        cards.forEach((card) => {
+          const id = card.getAttribute('data-open') || '';
+          if (!id || card.querySelector('.fav-heart')) return;
+          const heart = document.createElement('span');
+          heart.className = 'fav-heart';
+          heart.setAttribute('role', 'button');
+          heart.setAttribute('tabindex', '0');
+          heart.setAttribute('aria-label', 'Favoritar joguinho');
+          heart.addEventListener('click', (e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            toggleFavorite(id);
+          });
+          heart.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.stopPropagation();
+              e.preventDefault();
+              toggleFavorite(id);
+            }
+          });
+          card.appendChild(heart);
+        });
+        syncFavoriteButtons();
+      }
 
       function applyHubFilter(cat) {
         state.activeCat = cat || 'all';
         document.querySelectorAll('.filter-pill').forEach((p) => {
           p.classList.toggle('active', p.getAttribute('data-filter') === state.activeCat);
         });
+        let visibleCount = 0;
         document.querySelectorAll('#view-hub .game-card').forEach((card) => {
           const cardCat = card.getAttribute('data-cat') || 'all';
-          const show = state.activeCat === 'all' || cardCat === state.activeCat;
+          const cardId = card.getAttribute('data-open') || '';
+          const show = state.activeCat === 'all'
+            || (state.activeCat === 'fav' ? state.favorites.includes(cardId) : cardCat === state.activeCat);
           card.classList.toggle('hidden-by-filter', !show);
+          if (show) visibleCount++;
         });
+        if (state.activeCat === 'fav' && visibleCount === 0) {
+          showToast('Toque no ❤️ de qualquer joguinho para favoritar!');
+        }
       }
+
+      attachFavoriteButtons();
+      reorderFavoriteCards();
+      applyHubFilter(state.activeCat);
 
       document.querySelectorAll('.filter-pill').forEach((pill) => {
         pill.addEventListener('click', () => {
@@ -2526,6 +2673,8 @@
           `;
           card.addEventListener('click', () => openView(def.id));
           hubGrid.appendChild(card);
+          attachFavoriteButtons(card);
+          reorderFavoriteCards();
         }
 
         const appShell = document.querySelector('.app-shell') || document.body;
@@ -2546,9 +2695,11 @@
 
       window.RL = {
         state,
+        ensureAudio,
         playTone,
         playPop,
         playCelebrate,
+        addStar,
         speak,
         bounceGuide,
         launchConfetti,
@@ -2580,6 +2731,7 @@
       const HOLD_MS = 1200;
 
       function openParentModal() {
+        updateStarsUI();
         populateVoiceSelect();
         renderGallery();
         parentModal.classList.add('open');
@@ -2629,6 +2781,18 @@
         state.sfxOn = !state.sfxOn;
         savePrefs();
         updateSoundUI();
+      updateStarsUI();
+
+      const btnStarsBadge = document.getElementById('btn-stars-badge');
+      if (btnStarsBadge) {
+        btnStarsBadge.addEventListener('click', () => {
+          playPop(3);
+          launchConfetti();
+          const n = state.starsTotal || 0;
+          showToast(`⭐ Você já conquistou ${n} estrelinha${n === 1 ? '' : 's'}!`);
+          speak('Suas estrelinhas estão brilhando! Vamos brincar!');
+        });
+      }
         if (state.sfxOn) playPop(3);
       });
 
@@ -2636,6 +2800,18 @@
         state.voiceOn = !state.voiceOn;
         savePrefs();
         updateSoundUI();
+      updateStarsUI();
+
+      const btnStarsBadge = document.getElementById('btn-stars-badge');
+      if (btnStarsBadge) {
+        btnStarsBadge.addEventListener('click', () => {
+          playPop(3);
+          launchConfetti();
+          const n = state.starsTotal || 0;
+          showToast(`⭐ Você já conquistou ${n} estrelinha${n === 1 ? '' : 's'}!`);
+          speak('Suas estrelinhas estão brilhando! Vamos brincar!');
+        });
+      }
         if (state.voiceOn) speak('Voz ligada!');
       });
 
@@ -2645,6 +2821,18 @@
           state.slowVoice = !state.slowVoice;
           savePrefs();
           updateSoundUI();
+      updateStarsUI();
+
+      const btnStarsBadge = document.getElementById('btn-stars-badge');
+      if (btnStarsBadge) {
+        btnStarsBadge.addEventListener('click', () => {
+          playPop(3);
+          launchConfetti();
+          const n = state.starsTotal || 0;
+          showToast(`⭐ Você já conquistou ${n} estrelinha${n === 1 ? '' : 's'}!`);
+          speak('Suas estrelinhas estão brilhando! Vamos brincar!');
+        });
+      }
           speak(state.slowVoice ? 'Voz bem calminha.' : 'Voz normal!');
         });
       }
@@ -2655,6 +2843,18 @@
           state.calmMode = !state.calmMode;
           savePrefs();
           updateSoundUI();
+      updateStarsUI();
+
+      const btnStarsBadge = document.getElementById('btn-stars-badge');
+      if (btnStarsBadge) {
+        btnStarsBadge.addEventListener('click', () => {
+          playPop(3);
+          launchConfetti();
+          const n = state.starsTotal || 0;
+          showToast(`⭐ Você já conquistou ${n} estrelinha${n === 1 ? '' : 's'}!`);
+          speak('Suas estrelinhas estão brilhando! Vamos brincar!');
+        });
+      }
           playPop(2);
           showToast(state.calmMode ? 'Modo Calmaria ativado!' : 'Modo Calmaria desligado.');
         });
@@ -5551,7 +5751,8 @@
       });
     })();
   </script>
-  <script src="./games-creative.js"></script>
-  <script src="./games-learning.js"></script>
+  <script src="./games-creative.js?v=7"></script>
+  <script src="./games-learning.js?v=7"></script>
+  <script src="./games-adventures.js?v=7"></script>
 </body>
 </html>

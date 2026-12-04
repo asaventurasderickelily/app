@@ -1,11 +1,12 @@
-const CACHE_NAME = 'rick-lily-pwa-v6';
+const CACHE_NAME = 'rick-lily-pwa-v7';
 const ASSETS = [
   './',
   './index.html',
-  './extra.css',
-  './games-creative.js',
-  './games-learning.js',
-  './voice-manifest.js',
+  './extra.css?v=7',
+  './games-creative.js?v=7',
+  './games-learning.js?v=7',
+  './games-adventures.js?v=7',
+  './voice-manifest.js?v=7',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'
@@ -31,16 +32,31 @@ self.addEventListener('fetch', (event) => {
   const isSameOrigin = reqUrl.origin === self.location.origin;
   const isAudioAsset = isSameOrigin && (reqUrl.pathname.includes('/audio/') || reqUrl.pathname.endsWith('.mp3'));
 
+  if (isAudioAsset) {
+    event.respondWith(
+      caches.match(event.request).then((cached) => {
+        if (cached) return cached;
+        return fetch(event.request).then((resp) => {
+          if (resp && resp.status === 200) {
+            const copy = resp.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return resp;
+        }).catch(() => caches.match('./index.html'));
+      })
+    );
+    return;
+  }
+
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request).then((resp) => {
-        if (resp && resp.status === 200 && (resp.type === 'basic' || isAudioAsset)) {
-          const copy = resp.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-        }
-        return resp;
-      }).catch(() => caches.match('./index.html'));
-    })
+    fetch(event.request).then((resp) => {
+      if (resp && resp.status === 200 && isSameOrigin && resp.type === 'basic') {
+        const copy = resp.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+      }
+      return resp;
+    }).catch(() =>
+      caches.match(event.request).then((cached) => cached || caches.match('./index.html'))
+    )
   );
 });

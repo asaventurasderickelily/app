@@ -107,6 +107,36 @@
   box-shadow: 0 7px 0 #9BC9E8, var(--shadow-card);
   border: 3px solid #BDE1F7;
 }
+.game-card.garden {
+  background: linear-gradient(135deg, #E8FCEB 0%, #F5FFF6 100%);
+  box-shadow: 0 7px 0 #95DA9E, var(--shadow-card);
+  border: 3px solid #B7ECC0;
+}
+.game-card.train {
+  background: linear-gradient(135deg, #FFF0E0 0%, #FFF8EF 100%);
+  box-shadow: 0 7px 0 #EBB57A, var(--shadow-card);
+  border: 3px solid #F7D2A8;
+}
+.game-card.kitchen {
+  background: linear-gradient(135deg, #FFE8E8 0%, #FFF5F5 100%);
+  box-shadow: 0 7px 0 #E9A0A0, var(--shadow-card);
+  border: 3px solid #F8C4C4;
+}
+.game-card.band {
+  background: linear-gradient(135deg, #EFE9FF 0%, #F8F5FF 100%);
+  box-shadow: 0 7px 0 #B6A3EC, var(--shadow-card);
+  border: 3px solid #D3C5FA;
+}
+.game-card.aquarium {
+  background: linear-gradient(135deg, #E0F7FA 0%, #F2FCFE 100%);
+  box-shadow: 0 7px 0 #82CEDB, var(--shadow-card);
+  border: 3px solid #B0E7F0;
+}
+.game-card.rocket {
+  background: linear-gradient(135deg, #E5ECFF 0%, #F4F7FF 100%);
+  box-shadow: 0 7px 0 #98AEE8, var(--shadow-card);
+  border: 3px solid #BCCBFA;
+}
 
 /* MODO CALMARIA & TIMER GENTIL */
 body.calm-mode .app-shell {
@@ -497,6 +527,360 @@ body.calm-mode .app-shell {
 .memory-card.flipped .mem-front,
 .memory-card.matched .mem-front { display: flex; }
 
+/* === Estrelinhas, Favoritos & Jogos de Aventuras (Pacote D) === */
+.stars-badge-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  min-height: 40px;
+  border-radius: 999px;
+  border: 2px solid #F5CE57;
+  background: linear-gradient(180deg, #FFFBEB 0%, #FEF08A 100%);
+  color: #854D0E;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #E5B83B;
+  transition: transform 0.14s ease;
+}
+.stars-badge-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #E5B83B;
+}
+
+.game-card {
+  position: relative;
+}
+
+.fav-heart {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 3;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  transition: transform 0.16s ease, background 0.16s ease;
+}
+.fav-heart:hover {
+  transform: scale(1.08);
+}
+.fav-heart:active {
+  transform: scale(0.92);
+}
+.fav-heart.is-fav {
+  background: #FFF0F3;
+  border-color: #FDA4AF;
+}
+
+.parent-stars-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #FFFBEB;
+  border: 2px solid #FDE68A;
+  color: #78350F;
+  font-weight: 700;
+  font-size: 15px;
+}
+.parent-stars-summary strong {
+  font-size: 20px;
+  color: #B45309;
+}
+
+.adv-stage {
+  background: #FFFFFF;
+  border-radius: 26px;
+  padding: 16px;
+  box-shadow: var(--shadow-card);
+  border: 3px solid rgba(255,255,255,0.9);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.adv-prompt-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 18px;
+  background: #F4F9FF;
+  border: 2px solid #D7EAFF;
+}
+.adv-prompt-text {
+  font-size: 18px;
+  font-weight: 800;
+  color: #2D3748;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.adv-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.adv-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 10px 18px;
+  border-radius: 18px;
+  border: 2px solid #D5E2F2;
+  background: #FFFFFF;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 800;
+  color: #2D3748;
+  cursor: pointer;
+  box-shadow: 0 5px 0 #CBD8EA;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease;
+}
+.adv-action-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #CBD8EA;
+}
+.adv-action-btn.selected {
+  background: #FFF9DB;
+  border-color: #F6C343;
+  box-shadow: 0 5px 0 #D9A72A;
+}
+
+/* Jardim Mágico */
+.garden-sky {
+  position: relative;
+  border-radius: 22px;
+  padding: 16px 14px 18px;
+  background: linear-gradient(180deg, #CDEFFF 0%, #EBF9FF 62%, #B5EA9B 62%, #8BD66E 100%);
+  border: 3px solid #B7E4FA;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.garden-top-decor {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 32px;
+  user-select: none;
+}
+.garden-plots {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+.garden-pot {
+  background: rgba(255,255,255,0.88);
+  border: 3px solid #A4DD8E;
+  border-radius: 20px;
+  min-height: 132px;
+  padding: 10px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  box-shadow: 0 6px 0 #7CC262;
+  transition: transform 0.15s ease;
+  font-family: inherit;
+}
+.garden-pot:active { transform: translateY(4px); box-shadow: 0 2px 0 #7CC262; }
+.garden-plant-emoji { font-size: 46px; line-height: 1.1; transition: transform 0.22s ease; }
+.garden-stage-label { font-size: 13px; font-weight: 800; color: #2F5E24; }
+.garden-stage-bar {
+  width: 82%;
+  height: 8px;
+  border-radius: 999px;
+  background: #E2F5DB;
+  overflow: hidden;
+}
+.garden-stage-fill {
+  height: 100%;
+  background: #4CAF50;
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+/* Trenzinho dos Bichinhos */
+.train-track-wrap {
+  background: linear-gradient(180deg, #E8F7FF 0%, #F7FCFF 68%, #D6E9C6 68%, #C4DFB0 100%);
+  border: 3px solid #CBE7F7;
+  border-radius: 22px;
+  padding: 18px 12px 14px;
+  overflow-x: auto;
+}
+.train-consist {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px;
+  min-height: 128px;
+  flex-wrap: wrap;
+}
+.train-car {
+  position: relative;
+  min-width: 84px;
+  min-height: 92px;
+  padding: 8px 10px;
+  border-radius: 18px 18px 10px 10px;
+  border: 3px solid #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-family: inherit;
+  font-weight: 800;
+  color: #FFFFFF;
+  cursor: pointer;
+  box-shadow: 0 6px 0 rgba(0,0,0,0.16);
+  transition: transform 0.16s ease;
+}
+.train-car:active { transform: scale(0.95); }
+.train-car.is-loco {
+  background: linear-gradient(135deg, #FF6B6B 0%, #E04848 100%);
+  min-width: 102px;
+}
+.train-car-emoji { font-size: 38px; line-height: 1; }
+.train-car-sub { font-size: 12px; background: rgba(0,0,0,0.18); padding: 2px 7px; border-radius: 999px; }
+
+/* Pizzaria Mágica */
+.pizza-layout {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 16px;
+  align-items: center;
+}
+.pizza-plate-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.pizza-plate {
+  position: relative;
+  width: 248px;
+  height: 248px;
+  max-width: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #FFD88A 0%, #F7C266 68%, #DE9B3E 70%, #E7AE58 100%);
+  border: 8px solid #FFF7EB;
+  box-shadow: 0 8px 22px rgba(0,0,0,0.12);
+  overflow: hidden;
+  user-select: none;
+}
+.pizza-sauce {
+  position: absolute;
+  inset: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #FF6B57 0%, #E44B38 100%);
+  opacity: 0.92;
+}
+.pizza-cheese {
+  position: absolute;
+  inset: 30px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #FFF3B0 0%, #FFE074 100%);
+}
+.pizza-topping-placed {
+  position: absolute;
+  font-size: 30px;
+  transform: translate(-50%, -50%);
+  animation: popIn 0.24s ease;
+  pointer-events: none;
+}
+@keyframes popIn {
+  0% { transform: translate(-50%, -50%) scale(0.3); }
+  75% { transform: translate(-50%, -50%) scale(1.18); }
+  100% { transform: translate(-50%, -50%) scale(1); }
+}
+.pizza-customer-box {
+  background: #FFF9EF;
+  border: 2px solid #FCE0B3;
+  border-radius: 18px;
+  padding: 10px 14px;
+  text-align: center;
+  font-weight: 800;
+  color: #5C3D18;
+  width: 100%;
+}
+
+/* Bandinha dos Bichinhos */
+.band-stage {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  background: linear-gradient(180deg, #FFF2FC 0%, #F1EBFF 100%);
+  border: 3px solid #DFD2FC;
+  border-radius: 22px;
+  padding: 16px;
+}
+.band-musician {
+  background: #FFFFFF;
+  border: 3px solid #DFD2FC;
+  border-radius: 22px;
+  padding: 12px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-family: inherit;
+  box-shadow: 0 6px 0 #C9B6F7;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+.band-musician.is-playing {
+  background: #FFF9DB;
+  border-color: #F6C343;
+  box-shadow: 0 6px 0 #D9A72A;
+  animation: bandBounce 0.55s ease infinite alternate;
+}
+@keyframes bandBounce {
+  0% { transform: translateY(0) scale(1); }
+  100% { transform: translateY(-6px) scale(1.03); }
+}
+.band-icons { font-size: 38px; line-height: 1.1; }
+.band-name { font-size: 15px; font-weight: 800; color: #3D2C6D; }
+.band-state { font-size: 12px; font-weight: 700; color: #6B5B95; }
+
+/* Aquário Mágico & Viagem Espacial canvas */
+.adv-canvas-wrap {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 3px solid #BDE6F7;
+  background: #0F3B57;
+}
+.adv-canvas {
+  display: block;
+  width: 100%;
+  height: 330px;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
 @media (max-width: 760px) {
   .filter-pill { padding: 6px 11px; font-size: 13px; }
   .sounds-stage, .count-stage, .memory-stage { padding: 10px; }
@@ -504,4 +888,8 @@ body.calm-mode .app-shell {
   .big-choice-btn { padding: 8px 12px; min-height: 44px; font-size: 14px; }
   .sticker-btn { width: 46px; height: 46px; font-size: 24px; }
   .memory-grid.cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .garden-plots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .band-stage { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pizza-layout { grid-template-columns: 1fr; }
+  .adv-canvas { height: 270px; }
 }
