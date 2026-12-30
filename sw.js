@@ -1,12 +1,14 @@
-const CACHE_NAME = 'rick-lily-pwa-v7';
+const CACHE_NAME = 'rick-lily-pwa-v8';
 const ASSETS = [
   './',
   './index.html',
-  './extra.css?v=7',
-  './games-creative.js?v=7',
-  './games-learning.js?v=7',
-  './games-adventures.js?v=7',
-  './voice-manifest.js?v=7',
+  './extra.css?v=8',
+  './games-creative.js?v=8',
+  './games-learning.js?v=8',
+  './games-adventures.js?v=8',
+  './games-playhouse.js?v=8',
+  './games-discovery.js?v=8',
+  './voice-manifest.js?v=8',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'
